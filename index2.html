@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Calculadora Estatística da Ana e do Lucas</title>
+<style>
+body{
+  font-family: Arial;
+  background:#f4f4f4;
+  text-align:center;
+  padding:40px;
+}
+.container{
+  background:white;
+  padding:30px;
+  border-radius:10px;
+  width:500px;
+  margin:auto;
+  box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+input{
+  width:90%;
+  padding:10px;
+  font-size:16px;
+}
+button{
+  margin-top:15px;
+  padding:10px 20px;
+  font-size:16px;
+  cursor:pointer;
+}
+.result{
+  margin-top:20px;
+  text-align:left;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>Calculadora Estatística 12ºC</h2>
+<input id="dados" placeholder="Digite números separados por vírgula, ex: 10,20,30,40">
+<br>
+<button onclick="calcular()">Calcular</button>
+<div class="result" id="resultado"></div>
+</div>
+
+<script>
+
+// FUNÇÕES ESTATÍSTICAS
+
+function media(arr){
+  return arr.reduce((a,b)=>a+b,0)/arr.length;
+}
+
+function mediana(arr){
+  const o = [...arr].sort((a,b)=>a-b);
+  const m = Math.floor(o.length/2);
+  return o.length%2 ? o[m] : (o[m-1]+o[m])/2;
+}
+
+function moda(arr){
+  const freq = {};
+  let max = 0, res = [];
+  arr.forEach(n=>{
+    freq[n] = (freq[n]||0)+1;
+    if(freq[n]>max) max = freq[n];
+  });
+  for(let n in freq) if(freq[n]===max) res.push(Number(n));
+  return res.join(", ");
+}
+
+function variancia(arr){
+  const m = media(arr);
+  return arr.reduce((acc,x)=>acc + (x-m)**2,0)/arr.length;
+}
+
+function somaQuadradosDesvios(arr){
+  const m = media(arr);
+  return arr.reduce((acc,x)=>acc + (x-m)**2,0);
+}
+
+function desvio(arr){
+  return Math.sqrt(variancia(arr));
+}
+
+// ⭐ ADICIONADO: AMPLITUDE
+function amplitude(arr){
+  return Math.max(...arr) - Math.min(...arr);
+}
+
+function quartis(arr){
+  const o = [...arr].sort((a,b)=>a-b);
+  const mid = Math.floor(o.length/2);
+  const q2 = mediana(o);
+  const q1 = mediana(o.slice(0,mid));
+  const q3 = mediana(o.slice(o.length%2?mid+1:mid));
+  return {q1,q2,q3};
+}
+
+function percentil(arr,p){
+  const o = [...arr].sort((a,b)=>a-b);
+  const idx = (p/100)*(o.length-1);
+  const base = Math.floor(idx);
+  const rest = idx - base;
+  if(o[base+1] !== undefined){
+    return o[base] + rest*(o[base+1]-o[base]);
+  } else {
+    return o[base];
+  }
+}
+
+// FUNÇÃO PRINCIPAL
+function calcular(){
+  const txt = document.getElementById("dados").value;
+  const arr = txt.split(",").map(n=>Number(n.trim())).filter(n=>!isNaN(n));
+
+  if(arr.length===0){alert("Digite números válidos"); return;}
+
+  const q = quartis(arr);
+
+  const resultado = `
+<b>Média:</b> ${media(arr).toFixed(2)} <br>
+<b>Mediana:</b> ${mediana(arr)} <br>
+<b>Moda:</b> ${moda(arr)} <br>
+<b>Amplitude:</b> ${amplitude(arr)} <br>
+<b>Q1:</b> ${q.q1} | <b>Q2:</b> ${q.q2} | <b>Q3:</b> ${q.q3} <br>
+<b>Percentil 10:</b> ${percentil(arr,10)} <br>
+<b>Percentil 25:</b> ${percentil(arr,25)} <br>
+<b>Percentil 50:</b> ${percentil(arr,50)} <br>
+<b>Percentil 75:</b> ${percentil(arr,75)} <br>
+<b>Percentil 90:</b> ${percentil(arr,90)} <br>
+<b>Variância:</b> ${variancia(arr).toFixed(2)} <br>
+<b>Soma dos quadrados dos desvios:</b> ${somaQuadradosDesvios(arr).toFixed(2)} <br>
+<b>Desvio padrão:</b> ${desvio(arr).toFixed(2)} <br>
+  `;
+
+  document.getElementById("resultado").innerHTML = resultado;
+}
+
+</script>
+</body>
+</html>
